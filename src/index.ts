@@ -94,34 +94,48 @@ async function processSingleFile(
     return filePath;
     }
 
+    
     async function main() {
-    const notifier = new IProcessingNotifier();
-    const consoleObserver = new ConsoleLoggerObserver();
-    notifier.subscribe(consoleObserver);
+        const notifier = new IProcessingNotifier();
+        const consoleObserver = new ConsoleLoggerObserver();
+        notifier.subscribe(consoleObserver);
 
-    try {
-        const firstFile = await ask("Enter first file name: ");
-        const filePath1 = await processSingleFile(firstFile, 1, notifier);
+        let id = 1;
 
-        if (!filePath1) {
-        return;
-        }
+        try {
+            while (true) {
+                const fileName = await ask("Enter file name: ");
 
-        const secondFile = await ask("Enter second file name to swap (or press Enter to skip): ");
-        if (secondFile.trim()) {
-        const filePath2 = await processSingleFile(secondFile, 2, notifier);
-        if (filePath2) {
-            swapFiles(filePath1, filePath2);
-            notifier.notify(`Swapped ${path.basename(filePath1)} with ${path.basename(filePath2)}`);
-            console.log("Files swapped successfully!");
+                const filePath = await processSingleFile(
+                    fileName,
+                    id,
+                    notifier
+                );
+
+                if (!filePath) {
+                    console.log("Processing failed. Try again.");
+                    continue;
+                }
+
+                console.log("File watermarked successfully!");
+
+                const answer = await ask(
+                    "Do you want to process another file? (yes/no): "
+                );
+
+                if (answer.trim().toLowerCase() !== "yes") {
+                    break;
+                }
+
+                id++;
+            }
+        } finally {
+            rl.close();
         }
-        }
-    } finally {
-        rl.close();
-    }
 }
 
 main();
+
 
 
 /*console.log("===  Documents ====");
